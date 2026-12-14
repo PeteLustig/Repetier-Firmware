@@ -45,7 +45,7 @@ Overflow in Z-Matrix: >12.7f
 
 /** \brief Allows to use the device for milling */
 #ifndef FEATURE_MILLING_MODE
-#define FEATURE_MILLING_MODE 0 // 1 = on, 0 = off
+#define FEATURE_MILLING_MODE 1 // 1 = on, 0 = off
 #endif
 #if FEATURE_MILLING_MODE
 
@@ -70,6 +70,19 @@ Overflow in Z-Matrix: >12.7f
 
 /** \brief Default operating mode */
 #define DEFAULT_OPERATING_MODE OPERATING_MODE_PRINT
+
+/** \brief Fraesmotor (z.B. Dremel) per M3/M4 (an) und M5 (aus) schalten.
+     Ohne dieses Feature ignoriert die Firmware M3/M4/M5 stillschweigend. */
+#define FEATURE_MILLER_SPINDLE_SWITCH 1 // 1 = on, 0 = off
+
+#if FEATURE_MILLER_SPINDLE_SWITCH
+/** \brief Ausgang fuer den Fraesmotor:
+     0 = 230V-Ausgang (wie M3301)
+     1 = 24V-FET X42, 2 = 24V-FET X44, 3 = 24V-FET X45 (wie M3300 P1..P3) -> nur mit externem Relais/SSR! */
+#define MILLER_SPINDLE_OUTPUT 0
+/** \brief Wartezeit nach M3/M4, bis der Motor auf Drehzahl ist [ms]. Ein P-Parameter am M3/M4 ueberschreibt den Wert. */
+#define MILLER_SPINDLE_SPINUP_MS 3000
+#endif // FEATURE_MILLER_SPINDLE_SWITCH
 
 #endif // FEATURE_MILLING_MODE
 

@@ -815,6 +815,11 @@ extern void findZOrigin(void);
 
 extern void switchOperatingMode(char newOperatingMode);
 
+#if FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
+// switches the miller (e.g. Dremel) on/off via the configured output
+extern void setMillerSpindle(uint8_t on);
+#endif // FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
+
 #if FEATURE_MILLING_MODE
 extern void switchActiveWorkPart(char newActiveWorkPart);
 extern void setScanXYStart(void);

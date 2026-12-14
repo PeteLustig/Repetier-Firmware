@@ -6224,6 +6224,10 @@ void handleStopPrint(millis_t uTime) {
                     Extruder::setTemperatureForAllExtruders(0, false);
 #if FEATURE_MILLING_MODE
                 } else if (Printer::operatingMode == OPERATING_MODE_MILL) {
+#if FEATURE_MILLER_SPINDLE_SWITCH
+                    // the mill job has been aborted: switch the miller off
+                    setMillerSpindle(0);
+#endif // FEATURE_MILLER_SPINDLE_SWITCH
                     EEPROM::updatePrinterUsage();
                 }
 #endif // FEATURE_MILLING_MODE
@@ -10766,6 +10770,42 @@ void switchOperatingMode(char newOperatingMode) {
     }
 #endif // FEATURE_MILLING_MODE
 } // switchOperatingMode
+
+#if FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
+#if MILLER_SPINDLE_OUTPUT == 0
+#if !FEATURE_230V_OUTPUT || OUTPUT_230V_PIN < 0
+#error MILLER_SPINDLE_OUTPUT 0 needs FEATURE_230V_OUTPUT and a valid OUTPUT_230V_PIN
+#endif
+#elif MILLER_SPINDLE_OUTPUT >= 1 && MILLER_SPINDLE_OUTPUT <= 3
+#if !FEATURE_24V_FET_OUTPUTS
+#error MILLER_SPINDLE_OUTPUT 1..3 needs FEATURE_24V_FET_OUTPUTS
+#endif
+#else
+#error MILLER_SPINDLE_OUTPUT must be 0 (230V) or 1..3 (24V FET X42/X44/X45)
+#endif
+
+void setMillerSpindle(uint8_t on) {
+    on = on ? 1 : 0;
+#if MILLER_SPINDLE_OUTPUT == 0
+    Printer::enable230VOutput = on;
+    WRITE(OUTPUT_230V_PIN, on);
+#elif MILLER_SPINDLE_OUTPUT == 1
+    Printer::enableFET1 = on;
+    WRITE(FET1, on);
+#elif MILLER_SPINDLE_OUTPUT == 2
+    Printer::enableFET2 = on;
+    WRITE(FET2, on);
+#elif MILLER_SPINDLE_OUTPUT == 3
+    Printer::enableFET3 = on;
+    WRITE(FET3, on);
+#endif
+    if (on) {
+        Com::printFLN(PSTR("miller spindle = on"));
+    } else {
+        Com::printFLN(PSTR("miller spindle = off"));
+    }
+} // setMillerSpindle
+#endif // FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
 
 #if FEATURE_MILLING_MODE
 void switchActiveWorkPart(char newActiveWorkPart) {

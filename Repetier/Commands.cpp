@@ -760,6 +760,28 @@ void Commands::processGCode(GCode* com) {
 */
 void Commands::processMCode(GCode* com) {
     switch (com->M) {
+#if FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
+    case 3: // M3 [P] - miller on (CW), P = spin-up time in [ms]
+    case 4: // M4 [P] - miller on (a Dremel knows only one direction -> same as M3)
+    case 5: // M5     - miller off
+    {
+        if (isSupportedMCommand(com->M, OPERATING_MODE_MILL)) {
+            // switch exactly between the moves before and after this command
+            Commands::waitUntilEndOfAllMoves(); //M3/M4/M5
+            setMillerSpindle(com->M != 5);
+
+            if (com->M != 5) {
+                // give the motor time to reach its speed before the first cut (S = speed is ignored)
+                uint32_t spinUp = com->hasP() ? (uint32_t)com->P : (uint32_t)MILLER_SPINDLE_SPINUP_MS;
+                uint32_t endTime = HAL::timeInMilliseconds() + spinUp;
+                while ((uint32_t)(endTime - HAL::timeInMilliseconds()) < 2000000000) {
+                    Commands::checkForPeriodicalActions(Processing);
+                }
+            }
+        }
+        break;
+    }
+#endif // FEATURE_MILLING_MODE && FEATURE_MILLER_SPINDLE_SWITCH
 #if SDSUPPORT
     case 20: // M20 - list SD card
     {
